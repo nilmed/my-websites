@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Information — Good Health to All</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #F4EDE3;
+      --surface:   #FFFAF6;
+      --terra:     #C0663F;
+      --terra-dk:  #A0502F;
+      --terra-lt:  #E8896A;
+      --stone:     #7A6A5A;
+      --stone-lt:  #B0A090;
+      --ink:       #2C2018;
+      --muted:     #8C7A6A;
+      --border:    #DDD0C4;
+      --error:     #C0392B;
+      --success:   #4A8C6A;
+      --radius:    12px;
+      --shadow:    0 2px 16px rgba(44,32,24,.08), 0 1px 4px rgba(44,32,24,.06);
+      --shadow-lg: 0 8px 40px rgba(44,32,24,.12), 0 2px 8px rgba(44,32,24,.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 80px;
+    }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      margin-bottom: 20px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: var(--terra);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 22px; height: 22px; fill: #fff; }
+    .logo-text { font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -0.3px; }
+    header h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 800; color: var(--ink); letter-spacing: -0.5px; margin-bottom: 8px; }
+    header p { font-size: 16px; color: var(--muted); max-width: 420px; line-height: 1.6; }
+
+    /* ── Card ────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 620px;
+      overflow: hidden;
+    }
+
+    /* ── Progress ────────────────────────────────────────────── */
+    .progress-header {
+      background: linear-gradient(135deg, var(--terra) 0%, var(--terra-dk) 100%);
+      padding: 28px 32px 0;
+      color: #fff;
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .step-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      opacity: 0.5;
+      transition: opacity .3s;
+      flex: 1;
+    }
+    .step-label.active { opacity: 1; }
+    .step-label.done { opacity: 0.8; }
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      border: 2px solid rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      transition: all .3s;
+    }
+    .step-label.active .step-dot {
+      background: #fff;
+      color: var(--terra);
+      border-color: #fff;
+    }
+    .step-label.done .step-dot {
+      background: rgba(255,255,255,0.9);
+      color: var(--terra);
+      border-color: rgba(255,255,255,0.9);
+    }
+    .progress-track {
+      height: 4px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: rgba(255,255,255,0.9);
+      border-radius: 2px;
+      transition: width .4s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── Form body ───────────────────────────────────────────── */
+    .form-body { padding: 36px 32px; }
+
+    .step-panel { display: none; animation: fadeSlideIn .35s ease; }
+    .step-panel.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .step-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+    }
+    .step-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* ── Fields ──────────────────────────────────────────────── */
+    .field-row { display: grid; gap: 16px; margin-bottom: 16px; }
+    .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .field-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--stone);
+      letter-spacing: 0.1px;
+    }
+    label span.req { color: var(--terra); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 15px;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+    }
+    input::placeholder, textarea::placeholder { color: var(--stone-lt); }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--terra);
+      box-shadow: 0 0 0 3px rgba(192,102,63,.12);
+    }
+
+    input.error, select.error, textarea.error {
+      border-color: var(--error);
+    }
+    .field-error {
+      font-size: 12px;
+      color: var(--error);
+      display: none;
+    }
+    .field-error.visible { display: block; }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6A5A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+    /* ── Phone field ─────────────────────────────────────────── */
+    .phone-wrap {
+      display: flex;
+      gap: 8px;
+    }
+    .phone-wrap select { width: 110px; flex-shrink: 0; }
+    .phone-wrap input  { flex: 1; }
+
+    /* ── Checkbox & radio groups ─────────────────────────────── */
+    .check-group, .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .check-chip, .radio-chip {
+      position: relative;
+    }
+    .check-chip input, .radio-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .check-chip label, .radio-chip label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--stone);
+      cursor: pointer;
+      transition: all .2s;
+      background: #fff;
+    }
+    .check-chip input:checked + label,
+    .radio-chip input:checked + label {
+      border-color: var(--terra);
+      background: rgba(192,102,63,.08);
+      color: var(--terra-dk);
+    }
+    .check-chip label::before {
+      content: '';
+      width: 14px; height: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 3px;
+      transition: all .2s;
+      flex-shrink: 0;
+    }
+    .check-chip input:checked + label::before {
+      background: var(--terra);
+      border-color: var(--terra);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l2.5 2.5L9 1' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    /* ── Star rating ─────────────────────────────────────────── */
+    .star-rating { display: flex; gap: 4px; }
+    .star-rating input { position: absolute; opacity: 0; pointer-events: none; }
+    .star-rating label {
+      font-size: 28px;
+      cursor: pointer;
+      color: var(--border);
+      transition: color .15s;
+      line-height: 1;
+    }
+    .star-rating:hover label { color: var(--terra-lt); }
+    .star-rating label:hover ~ label { color: var(--border); }
+    .star-rating input:checked ~ label { color: var(--border); }
+    .star-rating input:checked + label,
+    .star-rating input:checked ~ label:not(:has(~ input:checked)) { color: var(--terra); }
+
+    /* Simpler CSS star trick using flex-direction: row-reverse */
+    .stars-wrap {
+      display: flex;
+      flex-direction: row-reverse;
+      gap: 4px;
+    }
+    .stars-wrap label {
+      font-size: 28px;
+      cursor: pointer;
+      color: var(--border);
+      transition: color .15s;
+      line-height: 1;
+    }
+    .stars-wrap label:hover,
+    .stars-wrap label:hover ~ label,
+    .stars-wrap input:checked ~ label,
+    .stars-wrap input:checked + label {
+      color: var(--terra);
+    }
+    .stars-wrap input:checked ~ label { color: var(--terra); }
+
+    /* ── Divider ─────────────────────────────────────────────── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    /* ── Section heading ─────────────────────────────────────── */
+    .section-heading {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--terra);
+      margin-bottom: 16px;
+    }
+
+    /* ── File upload ─────────────────────────────────────────── */
+    .file-upload {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: #fff;
+    }
+    .file-upload:hover { border-color: var(--terra); background: rgba(192,102,63,.04); }
+    .file-upload input { display: none; }
+    .file-upload svg { width: 32px; height: 32px; stroke: var(--stone-lt); margin-bottom: 8px; }
+    .file-upload p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .file-upload strong { color: var(--terra); }
+    .file-name { font-size: 13px; color: var(--success); margin-top: 8px; display: none; }
+    .file-name.visible { display: block; }
+
+    /* ── Consent ─────────────────────────────────────────────── */
+    .consent-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 16px;
+      background: rgba(192,102,63,.06);
+      border-radius: var(--radius);
+      border: 1px solid rgba(192,102,63,.15);
+    }
+    .consent-row input[type="checkbox"] {
+      width: 18px; height: 18px;
+      accent-color: var(--terra);
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+    .consent-row label {
+      font-size: 13px;
+      color: var(--stone);
+      line-height: 1.6;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .consent-row label a { color: var(--terra); text-decoration: none; }
+    .consent-row label a:hover { text-decoration: underline; }
+
+    /* ── Navigation ──────────────────────────────────────────── */
+    .form-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 100px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all .2s;
+      letter-spacing: -0.1px;
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .btn-primary {
+      background: var(--terra);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(192,102,63,.35);
+    }
+    .btn-primary:hover {
+      background: var(--terra-dk);
+      box-shadow: 0 6px 20px rgba(192,102,63,.45);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--stone);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--stone); color: var(--ink); }
+
+    .step-counter {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ── Success state ───────────────────────────────────────── */
+    .success-panel {
+      display: none;
+      text-align: center;
+      padding: 60px 32px;
+    }
+    .success-panel.active { display: block; animation: fadeSlideIn .4s ease; }
+
+    .success-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--terra), var(--terra-dk));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      box-shadow: 0 8px 24px rgba(192,102,63,.35);
+    }
+    .success-icon svg { width: 40px; height: 40px; stroke: #fff; }
+    .success-panel h2 { font-size: 28px; font-weight: 800; color: var(--ink); margin-bottom: 12px; letter-spacing: -0.5px; }
+    .success-panel p { font-size: 16px; color: var(--muted); line-height: 1.6; max-width: 360px; margin: 0 auto 32px; }
+
+    .summary-card {
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: left;
+      border: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .key { color: var(--muted); font-weight: 500; }
+    .summary-row .val { color: var(--ink); font-weight: 600; text-align: right; max-width: 60%; }
+
+    /* ── Tooltip ─────────────────────────────────────────────── */
+    .tooltip-wrap { position: relative; display: inline-block; }
+    .tooltip-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--stone-lt);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: help;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .tooltip-text {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 400;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s;
+      margin-bottom: 6px;
+      z-index: 10;
+    }
+    .tooltip-wrap:hover .tooltip-text { opacity: 1; }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 500px) {
+      body { padding: 20px 12px 60px; }
+      .form-body { padding: 24px 20px; }
+      .progress-header { padding: 20px 20px 0; }
+      .field-row.cols-2,
+      .field-row.cols-3 { grid-template-columns: 1fr; }
+      .phone-wrap { flex-direction: column; }
+      .phone-wrap select { width: 100%; }
+      .step-label span:last-child { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+      </div>
+      <span class="logo-text">Good Health to All</span>
+    </a>
+    <h1>Client Information</h1>
+    <p>Help us personalise your wellness journey by sharing a few details.</p>
+  </header>
+
+  <div class="card">
+
+    <!-- Progress header -->
+    <div class="progress-header">
+      <div class="progress-labels">
+        <div class="step-label active" id="label-1">
+          <div class="step-dot">1</div>
+          <span>Personal</span>
+        </div>
+        <div class="step-label" id="label-2">
+          <div class="step-dot">2</div>
+          <span>Address</span>
+        </div>
+        <div class="step-label" id="label-3">
+          <div class="step-dot">3</div>
+          <span>Health</span>
+        </div>
+        <div class="step-label" id="label-4">
+          <div class="step-dot">4</div>
+          <span>Preferences</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:25%"></div>
+      </div>
+    </div>
+
+    <div class="form-body">
+      <form id="client-form" novalidate>
+
+        <!-- ── Step 1: Personal ────────────────────────────── -->
+        <div class="step-panel active" id="step-1">
+          <div class="step-title">Personal Details</div>
+          <div class="step-subtitle">Tell us a little about yourself.</div>
+
+          <div class="field-row cols-2">
+            <div class="field">
+              <label for="first-name">First Name <span class="req">*</span></label>
+              <input type="text" id="first-name" name="first_name" placeholder="Jane" autocomplete="given-name" required>
+              <div class="field-error" id="err-first-name">Please enter your first name.</div>
+            </div>
+            <div class="field">
+              <label for="last-name">Last Name <span class="req">*</span></label>
+              <input type="text" id="last-name" name="last_name" placeholder="Smith" autocomplete="family-name" required>
+              <div class="field-error" id="err-last-name">Please enter your last name.</div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="email">Email Address <span class="req">*</span></label>
+              <input type="email" id="email" name="email" placeholder="jane@example.com" autocomplete="email" required>
+              <div class="field-error" id="err-email">Please enter a valid email address.</div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="phone">Phone Number</label>
+              <div class="phone-wrap">
+                <select id="phone-code" name="phone_code" aria-label="Country code">
+                  <option value="+1">🇺🇸 +1</option>
+                  <option value="+44">🇬🇧 +44</option>
+                  <option value="+61">🇦🇺 +61</option>
+                  <option value="+64">🇳🇿 +64</option>
+                  <option value="+353">🇮🇪 +353</option>
+                  <option value="+1-CA">🇨🇦 +1</option>
+                  <option value="+49">🇩🇪 +49</option>
+                  <option value="+33">🇫🇷 +33</option>
+                  <option value="+34">🇪🇸 +34</option>
+                  <option value="+39">🇮🇹 +39</option>
+                  <option value="+31">🇳🇱 +31</option>
+                  <option value="+91">🇮🇳 +91</option>
+                  <option value="+55">🇧🇷 +55</option>
+                  <option value="+52">🇲🇽 +52</option>
+                  <option value="+81">🇯🇵 +81</option>
+                  <option value="+82">🇰🇷 +82</option>
+                  <option value="+65">🇸🇬 +65</option>
+                  <option value="+60">🇲🇾 +60</option>
+                  <option value="+27">🇿🇦 +27</option>
+                  <option value="+971">🇦🇪 +971</option>
+                </select>
+                <input type="tel" id="phone" name="phone" placeholder="(555) 123-4567" autocomplete="tel">
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row cols-2">
+            <div class="field">
+              <label for="dob">Date of Birth <span class="req">*</span></label>
+              <input type="date" id="dob" name="dob" required autocomplete="bday">
+              <div class="field-error" id="err-dob">Please enter your date of birth.</div>
+            </div>
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender">
+                <option value="">Prefer not to say</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="nonbinary">Non-binary</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="occupation">Occupation</label>
+              <input type="text" id="occupation" name="occupation" placeholder="e.g. Teacher, Engineer, Retired…">
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Step 2: Address ────────────────────────────── -->
+        <div class="step-panel" id="step-2">
+          <div class="step-title">Your Address</div>
+          <div class="step-subtitle">We use this for shipping and regional wellness insights.</div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="address1">Street Address <span class="req">*</span></label>
+              <input type="text" id="address1" name="address1" placeholder="123 Wellness Ave" autocomplete="address-line1" required>
+              <div class="field-error" id="err-address1">Please enter your street address.</div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="address2">Apartment / Suite</label>
+              <input type="text" id="address2" name="address2" placeholder="Apt 4B" autocomplete="address-line2">
+            </div>
+          </div>
+
+          <div class="field-row cols-2">
+            <div class="field">
+              <label for="city">City <span class="req">*</span></label>
+              <input type="text" id="city" name="city" placeholder="New York" autocomplete="address-level2" required>
+              <div class="field-error" id="err-city">Please enter your city.</div>
+            </div>
+            <div class="field">
+              <label for="state">State / Province</label>
+              <input type="text" id="state" name="state" placeholder="NY" autocomplete="address-level1">
+            </div>
+          </div>
+
+          <div class="field-row cols-2">
+            <div class="field">
+              <label for="postcode">Post / ZIP Code <span class="req">*</span></label>
+              <input type="text" id="postcode" name="postcode" placeholder="10001" autocomplete="postal-code" required>
+              <div class="field-error" id="err-postcode">Please enter your postcode.</div>
+            </div>
+            <div class="field">
+              <label for="country">Country <span class="req">*</span></label>
+              <select id="country" name="country" required autocomplete="country">
+                <option value="">Select country…</option>
+                <option value="US">United States</option>
+                <option value="GB">United Kingdom</option>
+                <option value="AU">Australia</option>
+                <option value="NZ">New Zealand</option>
+                <option value="CA">Canada</option>
+                <option value="IE">Ireland</option>
+                <option value="DE">Germany</option>
+                <option value="FR">France</option>
+                <option value="ES">Spain</option>
+                <option value="IT">Italy</option>
+                <option value="NL">Netherlands</option>
+                <option value="IN">India</option>
+                <option value="BR">Brazil</option>
+                <option value="MX">Mexico</option>
+                <option value="JP">Japan</option>
+                <option value="KR">South Korea</option>
+                <option value="SG">Singapore</option>
+                <option value="MY">Malaysia</option>
+                <option value="ZA">South Africa</option>
+                <option value="AE">UAE</option>
+                <option value="OTHER">Other</option>
+              </select>
+              <div class="field-error" id="err-country">Please select your country.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Step 3: Health ─────────────────────────────── -->
+        <div class="step-panel" id="step-3">
+          <div class="step-title">Health Profile</div>
+          <div class="step-subtitle">This helps us recommend the right supplements and programs for you.</div>
+
+          <div class="section-heading">Primary Health Goals</div>
+          <div class="field-row">
+            <div class="field">
+              <div class="check-group">
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-energy" name="goals[]" value="energy">
+                  <label for="goal-energy">Energy & Vitality</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-immune" name="goals[]" value="immune">
+                  <label for="goal-immune">Immune Support</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-sleep" name="goals[]" value="sleep">
+                  <label for="goal-sleep">Better Sleep</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-stress" name="goals[]" value="stress">
+                  <label for="goal-stress">Stress Relief</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-weight" name="goals[]" value="weight">
+                  <label for="goal-weight">Weight Management</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-gut" name="goals[]" value="gut">
+                  <label for="goal-gut">Gut Health</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-skin" name="goals[]" value="skin">
+                  <label for="goal-skin">Skin & Hair</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-joints" name="goals[]" value="joints">
+                  <label for="goal-joints">Joint & Muscle</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="goal-focus" name="goals[]" value="focus">
+                  <label for="goal-focus">Mental Focus</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider">
+          <div class="section-heading">Dietary Preferences</div>
+          <div class="field-row">
+            <div class="field">
+              <div class="check-group">
+                <div class="check-chip">
+                  <input type="checkbox" id="diet-vegan" name="diet[]" value="vegan">
+                  <label for="diet-vegan">Vegan</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="diet-veg" name="diet[]" value="vegetarian">
+                  <label for="diet-veg">Vegetarian</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="diet-gf" name="diet[]" value="gluten-free">
+                  <label for="diet-gf">Gluten-Free</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="diet-df" name="diet[]" value="dairy-free">
+                  <label for="diet-df">Dairy-Free</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="diet-keto" name="diet[]" value="keto">
+                  <label for="diet-keto">Keto</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="diet-paleo" name="diet[]" value="paleo">
+                  <label for="diet-paleo">Paleo</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="diet-nut" name="diet[]" value="nut-free">
+                  <label for="diet-nut">Nut-Free</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider">
+          <div class="field-row cols-2">
+            <div class="field">
+              <label for="activity">Activity Level</label>
+              <select id="activity" name="activity">
+                <option value="">Select…</option>
+                <option value="sedentary">Sedentary (desk job)</option>
+                <option value="light">Lightly active (1-2x/week)</option>
+                <option value="moderate">Moderately active (3-4x/week)</option>
+                <option value="active">Very active (5+ x/week)</option>
+                <option value="athlete">Athlete / daily training</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="current-supplements">
+                Current Supplements
+                <span class="tooltip-wrap">
+                  <span class="tooltip-icon">?</span>
+                  <span class="tooltip-text">List any vitamins or supplements you already take.</span>
+                </span>
+              </label>
+              <input type="text" id="current-supplements" name="current_supplements" placeholder="e.g. Vitamin D, Omega-3…">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="health-notes">Health Notes or Concerns</label>
+              <textarea id="health-notes" name="health_notes" placeholder="Any allergies, conditions, or medications we should be aware of…"></textarea>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Overall Health Rating</label>
+              <div class="stars-wrap" role="radiogroup" aria-label="Health rating">
+                <input type="radio" id="star5" name="health_rating" value="5"><label for="star5" title="Excellent">&#9733;</label>
+                <input type="radio" id="star4" name="health_rating" value="4"><label for="star4" title="Good">&#9733;</label>
+                <input type="radio" id="star3" name="health_rating" value="3"><label for="star3" title="Fair">&#9733;</label>
+                <input type="radio" id="star2" name="health_rating" value="2"><label for="star2" title="Poor">&#9733;</label>
+                <input type="radio" id="star1" name="health_rating" value="1"><label for="star1" title="Very poor">&#9733;</label>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;">How would you rate your current health? (1 = poor, 5 = excellent)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Step 4: Preferences ────────────────────────── -->
+        <div class="step-panel" id="step-4">
+          <div class="step-title">Communication & Preferences</div>
+          <div class="step-subtitle">Almost done! A few final questions.</div>
+
+          <div class="section-heading">Preferred Contact Method</div>
+          <div class="field-row">
+            <div class="field">
+              <div class="radio-group">
+                <div class="radio-chip">
+                  <input type="radio" id="contact-email" name="contact_pref" value="email" checked>
+                  <label for="contact-email">Email</label>
+                </div>
+                <div class="radio-chip">
+                  <input type="radio" id="contact-sms" name="contact_pref" value="sms">
+                  <label for="contact-sms">SMS</label>
+                </div>
+                <div class="radio-chip">
+                  <input type="radio" id="contact-phone" name="contact_pref" value="phone">
+                  <label for="contact-phone">Phone Call</label>
+                </div>
+                <div class="radio-chip">
+                  <input type="radio" id="contact-none" name="contact_pref" value="none">
+                  <label for="contact-none">No contact</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider">
+          <div class="section-heading">Subscription Interest</div>
+          <div class="field-row">
+            <div class="field">
+              <label for="subscription">Which plan interests you?</label>
+              <select id="subscription" name="subscription">
+                <option value="">I'll decide later</option>
+                <option value="monthly">Monthly — flexibility to cancel anytime</option>
+                <option value="quarterly">Quarterly — save 10%</option>
+                <option value="annual">Annual — best value, save 20%</option>
+                <option value="one-off">One-time purchase only</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="divider">
+          <div class="section-heading">How did you hear about us?</div>
+          <div class="field-row">
+            <div class="field">
+              <div class="check-group">
+                <div class="check-chip">
+                  <input type="checkbox" id="ref-instagram" name="referral[]" value="instagram">
+                  <label for="ref-instagram">Instagram</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="ref-friend" name="referral[]" value="friend">
+                  <label for="ref-friend">Friend / Family</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="ref-google" name="referral[]" value="google">
+                  <label for="ref-google">Google Search</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="ref-podcast" name="referral[]" value="podcast">
+                  <label for="ref-podcast">Podcast</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="ref-influencer" name="referral[]" value="influencer">
+                  <label for="ref-influencer">Influencer</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="ref-ad" name="referral[]" value="ad">
+                  <label for="ref-ad">Online Ad</label>
+                </div>
+                <div class="check-chip">
+                  <input type="checkbox" id="ref-other" name="referral[]" value="other">
+                  <label for="ref-other">Other</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <div class="field-row">
+            <div class="field">
+              <label for="photo">Profile Photo <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <div class="file-upload" id="file-upload-area" onclick="document.getElementById('photo').click()">
+                <input type="file" id="photo" name="photo" accept="image/*">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                </svg>
+                <p><strong>Click to upload</strong> or drag and drop<br>PNG, JPG or WEBP up to 5 MB</p>
+                <div class="file-name" id="file-name"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="additional">Anything else you'd like us to know?</label>
+              <textarea id="additional" name="additional" placeholder="Goals, questions, special circumstances…"></textarea>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <div class="consent-row">
+                <input type="checkbox" id="consent" name="consent" required>
+                <label for="consent">
+                  I consent to Good Health to All collecting and storing my information in accordance with their
+                  <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.
+                  I understand I can request deletion of my data at any time.
+                </label>
+              </div>
+              <div class="field-error" id="err-consent">You must agree to the terms to continue.</div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <div class="consent-row" style="background:transparent;border:none;padding:0">
+                <input type="checkbox" id="marketing" name="marketing">
+                <label for="marketing" style="font-weight:400">
+                  I'd like to receive personalised wellness tips, product updates, and exclusive offers by email.
+                  (Unsubscribe anytime.)
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Navigation ───────────────────────────────────────────────── -->
+        <div class="form-nav" id="form-nav">
+          <button type="button" class="btn btn-ghost" id="btn-back" style="visibility:hidden">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M10 3L5 8l5 5"/>
+            </svg>
+            Back
+          </button>
+          <span class="step-counter" id="step-counter">Step 1 of 4</span>
+          <button type="button" class="btn btn-primary" id="btn-next">
+            Next
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M6 3l5 5-5 5"/>
+            </svg>
+          </button>
+        </div>
+
+      </form>
+
+      <!-- ── Success ────────────────────────────────────────── -->
+      <div class="success-panel" id="success-panel">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2>You're all set!</h2>
+        <p>Thank you for sharing your information. Our team will be in touch within 24 hours to kickstart your wellness journey.</p>
+        <div class="summary-card" id="summary-card"></div>
+        <a href="index.html" class="btn btn-primary" style="display:inline-flex;text-decoration:none">
+          Explore our products
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 3l5 5-5 5"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TOTAL_STEPS = 4;
+      let current = 1;
+
+      const panels       = () => document.querySelectorAll('.step-panel');
+      const labels       = () => document.querySelectorAll('.step-label');
+      const progressFill = document.getElementById('progress-fill');
+      const btnBack      = document.getElementById('btn-back');
+      const btnNext      = document.getElementById('btn-next');
+      const stepCounter  = document.getElementById('step-counter');
+      const formNav      = document.getElementById('form-nav');
+      const successPanel = document.getElementById('success-panel');
+
+      function updateUI() {
+        panels().forEach((p, i) => p.classList.toggle('active', i + 1 === current));
+        labels().forEach((l, i) => {
+          l.classList.remove('active', 'done');
+          if (i + 1 === current) l.classList.add('active');
+          else if (i + 1 < current) l.classList.add('done');
+        });
+        labels().forEach((l, i) => {
+          const dot = l.querySelector('.step-dot');
+          if (i + 1 < current) dot.textContent = '✓';
+          else dot.textContent = i + 1;
+        });
+        progressFill.style.width = (current / TOTAL_STEPS * 100) + '%';
+        btnBack.style.visibility = current === 1 ? 'hidden' : 'visible';
+        stepCounter.textContent  = `Step ${current} of ${TOTAL_STEPS}`;
+        btnNext.innerHTML = current === TOTAL_STEPS
+          ? 'Submit <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="4 8 8 12 14 4"/></svg>'
+          : 'Next <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3l5 5-5 5"/></svg>';
+      }
+
+      // ── Validation ────────────────────────────────────────────
+      function showError(field, errId, show) {
+        field.classList.toggle('error', show);
+        const el = document.getElementById(errId);
+        if (el) el.classList.toggle('visible', show);
+      }
+
+      function validateStep(step) {
+        let ok = true;
+        if (step === 1) {
+          const fn = document.getElementById('first-name');
+          const ln = document.getElementById('last-name');
+          const em = document.getElementById('email');
+          const db = document.getElementById('dob');
+          if (!fn.value.trim()) { showError(fn, 'err-first-name', true); ok = false; } else { showError(fn, 'err-first-name', false); }
+          if (!ln.value.trim()) { showError(ln, 'err-last-name', true); ok = false; } else { showError(ln, 'err-last-name', false); }
+          const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRe.test(em.value.trim())) { showError(em, 'err-email', true); ok = false; } else { showError(em, 'err-email', false); }
+          if (!db.value) { showError(db, 'err-dob', true); ok = false; } else { showError(db, 'err-dob', false); }
+        }
+        if (step === 2) {
+          const a1 = document.getElementById('address1');
+          const cy = document.getElementById('city');
+          const pc = document.getElementById('postcode');
+          const co = document.getElementById('country');
+          if (!a1.value.trim()) { showError(a1, 'err-address1', true); ok = false; } else { showError(a1, 'err-address1', false); }
+          if (!cy.value.trim()) { showError(cy, 'err-city', true); ok = false; } else { showError(cy, 'err-city', false); }
+          if (!pc.value.trim()) { showError(pc, 'err-postcode', true); ok = false; } else { showError(pc, 'err-postcode', false); }
+          if (!co.value) { showError(co, 'err-country', true); ok = false; } else { showError(co, 'err-country', false); }
+        }
+        if (step === 4) {
+          const consent = document.getElementById('consent');
+          if (!consent.checked) { showError(consent, 'err-consent', true); ok = false; } else { showError(consent, 'err-consent', false); }
+        }
+        return ok;
+      }
+
+      // ── Navigation ────────────────────────────────────────────
+      btnNext.addEventListener('click', function () {
+        if (!validateStep(current)) return;
+        if (current < TOTAL_STEPS) {
+          current++;
+          updateUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          submitForm();
+        }
+      });
+
+      btnBack.addEventListener('click', function () {
+        if (current > 1) { current--; updateUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      });
+
+      // ── Live clear errors ─────────────────────────────────────
+      document.getElementById('client-form').addEventListener('input', function (e) {
+        const t = e.target;
+        if (t.classList.contains('error')) {
+          t.classList.remove('error');
+          const errId = 'err-' + t.id;
+          const el = document.getElementById(errId);
+          if (el) el.classList.remove('visible');
+        }
+      });
+
+      // ── File upload display ───────────────────────────────────
+      document.getElementById('photo').addEventListener('change', function () {
+        const el = document.getElementById('file-name');
+        if (this.files && this.files[0]) {
+          el.textContent = '✓ ' + this.files[0].name;
+          el.classList.add('visible');
+        }
+      });
+
+      // ── Submit / success ──────────────────────────────────────
+      function submitForm() {
+        const data = {
+          name:    document.getElementById('first-name').value + ' ' + document.getElementById('last-name').value,
+          email:   document.getElementById('email').value,
+          phone:   document.getElementById('phone-code').value + ' ' + document.getElementById('phone').value,
+          country: document.getElementById('country').options[document.getElementById('country').selectedIndex].text,
+          plan:    document.getElementById('subscription').value || 'Undecided',
+        };
+
+        // Build summary card
+        const card = document.getElementById('summary-card');
+        card.innerHTML = Object.entries(data).map(([k, v]) => {
+          const labels = { name: 'Name', email: 'Email', phone: 'Phone', country: 'Country', plan: 'Plan interest' };
+          return v && v.trim() && v.trim() !== '+1 '
+            ? `<div class="summary-row"><span class="key">${labels[k] || k}</span><span class="val">${v}</span></div>`
+            : '';
+        }).join('');
+
+        // Hide form, show success
+        document.getElementById('client-form').style.display = 'none';
+        formNav.style.display = 'none';
+        document.querySelector('.progress-header').style.display = 'none';
+        successPanel.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ── Drag & drop on file area ──────────────────────────────
+      const dropArea = document.getElementById('file-upload-area');
+      ['dragenter','dragover'].forEach(ev => dropArea.addEventListener(ev, e => { e.preventDefault(); dropArea.style.borderColor = 'var(--terra)'; }));
+      ['dragleave','drop'].forEach(ev => dropArea.addEventListener(ev, e => { e.preventDefault(); dropArea.style.borderColor = ''; }));
+      dropArea.addEventListener('drop', function (e) {
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          document.getElementById('photo').files = e.dataTransfer.files;
+          const el = document.getElementById('file-name');
+          el.textContent = '✓ ' + file.name;
+          el.classList.add('visible');
+        }
+      });
+
+      updateUI();
+    })();
+  </script>
+
+</body>
+</html>
